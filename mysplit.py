@@ -16,7 +16,9 @@ from scipy.spatial.distance import cdist
 
 # 构造特殊句子锁定最佳cluster part1
 df = pd.read_csv('input.csv')
-df = df.append([{'Time':'','Host':'','Problem':'fuck in the hell~'}], ignore_index=True)
+# DataFrame.append was removed in pandas 2.0; use concat instead
+extra_row = pd.DataFrame([{'Time': '', 'Host': '', 'Problem': 'fuck in the hell~'}])
+df = pd.concat([df, extra_row], ignore_index=True)
 lst = df['Problem'].tolist()
 
 # 分句
@@ -31,8 +33,9 @@ tfidf = transformer.fit_transform(X)
 weight = tfidf.toarray()
 
 # 聚类
-n_target = int(len(weight)/5)
-for n in range(n_target-3, n_target+3):
+n_target = max(1, int(len(weight) / 5))
+start = max(1, n_target - 3)
+for n in range(start, n_target + 3):
     kmeans = KMeans(n_clusters=n).fit(weight)
     labels = kmeans.labels_
     pd.set_option('display.max_columns', None)
